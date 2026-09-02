@@ -2,38 +2,155 @@ package br.fai.lds.projetolds2026.ports_and_adapters.adapter.dao.user;
 
 import br.fai.lds.projetolds2026.domain.UserModel;
 import br.fai.lds.projetolds2026.ports_and_adapters.port.dao.user.UserDao;
+import org.apache.catalina.User;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 
 public class UserPostgresDaoAdapter implements UserDao {
+
+    private final Connection connection;
+
+    public UserPostgresDaoAdapter(Connection connection) {
+        this.connection = connection;
+    }
+
+
     @Override
     public int add(UserModel entity) {
-        return 0;
+        String sql = "INSERT INTO user_model(password, fullname, email, role) ";
+        sql += "VALUES(?, ?, ?, ?); ";
+        PreparedStatement preparedStatement;
+        ResultSet resultSet;
+
+        try {
+            connection.setAutoCommit(false);
+
+            preparedStatement = connection.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);
+
+            preparedStatement.setString(1, entity.getPassword());
+            preparedStatement.setString(2, entity.getFullname());
+            preparedStatement.setString(3, entity.getEmail());
+            preparedStatement.setString(4, "USER");
+
+            preparedStatement.execute();
+
+            resultSet = preparedStatement.getGeneratedKeys();
+            int id = 0;
+            if (resultSet.next()) {
+                id = resultSet.getInt(1);
+
+            }
+            connection.commit();
+            resultSet.close();
+            preparedStatement.close();
+            return id;
+
+        } catch (SQLException e) {
+            try {
+                connection.rollback();
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
     public void remove(int id) {
+        String sql = "DELETE FROM user_model";
+        sql += " WHERE id = ? ;";
+        PreparedStatement preparedStatement;
+
+        try {
+            connection.setAutoCommit(false);
+            preparedStatement = connection.prepareStatement(sql);
+            preparedStatement.setInt(1, id);
+            preparedStatement.execute();
+            connection.commit();
+            preparedStatement.close();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
 
     }
 
     @Override
     public UserModel readyById(int id) {
 
-        UserModel entity3 = new UserModel();
-        entity3.setId(2);
-        entity3.setEmail("toninho@gmail.com");
-        entity3.setFullname("Toninho Toninhus");
-        entity3.setPassword("456789");
+        final String sql = "SELECT * FROM user_model WHERE id = ?";
 
-        return entity3;
+        try {
+            PreparedStatement preparedStatement = connection.prepareStatement(sql);
+
+            preparedStatement.setInt(1, id);
+            ResultSet resultSet = preparedStatement.executeQuery();
+
+            if (resultSet.next()) {
+                final int entityId = resultSet.getInt("id");
+                final String fullname = resultSet.getString("fullname");
+                final String email = resultSet.getString("email");
+                final String password = resultSet.getString("password");
+                final String role = resultSet.getString("role");
+
+                final UserModel userModel = new UserModel();
+                userModel.setId(entityId);
+                userModel.setFullname(fullname);
+                userModel.setEmail(email);
+                userModel.setPassword(password);
+
+                preparedStatement.close();
+
+                return userModel;
+            }
+            return null;
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
     public List<UserModel> readAll() {
-        return List.of();
+        final List<UserModel> entities = new ArrayList<>();
+        final String sql = "SELECT * FROM user_model";
+
+        try {
+            PreparedStatement preparedStatement = connection.prepareStatement(sql);
+            ResultSet resultSet = preparedStatement.executeQuery();
+
+            while (resultSet.next()) {
+                final int entityId = resultSet.getInt("id");
+                final String fullname = resultSet.getString("fullname");
+                final String email = resultSet.getString("email");
+                final String password = resultSet.getString("password");
+                final String auxrole = resultSet.getString("role");
+
+                UserModel userModel = new UserModel();
+                userModel.setId(entityId);
+                userModel.setFullname(fullname);
+                userModel.setEmail(email);
+                userModel.setPassword(password);
+
+                preparedStatement.close();
+                entities.add(userModel);
+
+            }
+            resultSet.close();
+            preparedStatement.close();
+            return entities;
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
     }
 
     @Override

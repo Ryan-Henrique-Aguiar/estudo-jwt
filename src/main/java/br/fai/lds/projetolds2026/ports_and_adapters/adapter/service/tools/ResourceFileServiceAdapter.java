@@ -26,10 +26,10 @@ public class ResourceFileServiceAdapter implements ResourceFileService {
 
         while ((line = bufferedReader.readLine()) != null) {
             System.out.println(line);
-            content += line;
+            content += line + "\n";
         }
         return content;
 
-        
+
     }
 }
