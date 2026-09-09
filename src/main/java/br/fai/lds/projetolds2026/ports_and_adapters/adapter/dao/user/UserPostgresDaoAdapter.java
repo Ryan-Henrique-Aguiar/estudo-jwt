@@ -138,13 +138,12 @@ public class UserPostgresDaoAdapter implements UserDao {
                 userModel.setFullname(fullname);
                 userModel.setEmail(email);
                 userModel.setPassword(password);
-
-                preparedStatement.close();
                 entities.add(userModel);
 
             }
-            resultSet.close();
             preparedStatement.close();
+            resultSet.close();
+
             return entities;
 
         } catch (SQLException e) {
@@ -155,16 +154,71 @@ public class UserPostgresDaoAdapter implements UserDao {
 
     @Override
     public void updateInformation(int id, UserModel entity) {
+        String sql = "UPDATE user_model SET fullname = ? ";
+        sql += "WHERE id = ? ;";
 
+        try {
+            PreparedStatement preparedStatement = connection.prepareStatement(sql);
+            preparedStatement.setString(1, entity.getFullname());
+            preparedStatement.setInt(2, entity.getId());
+
+            preparedStatement.execute();
+            preparedStatement.close();
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
     public UserModel readByEmail(String email) {
+        String sql = "SELECT * FROM user_model WHERE email = ?;";
+
+        try {
+            PreparedStatement preparedStatement = connection.prepareStatement(sql);
+            preparedStatement.setString(1, email);
+
+            ResultSet resultSet = preparedStatement.executeQuery();
+
+            if (resultSet.next()) {
+                int entityId = resultSet.getInt("id");
+                String fullname = resultSet.getString("fullname");
+                String password = resultSet.getString("password");
+
+                UserModel entity = new UserModel();
+                entity.setId(entityId);
+                entity.setFullname(fullname);
+                entity.setPassword(password);
+
+                preparedStatement.close();
+                resultSet.close();
+                return entity;
+            }
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
         return null;
     }
 
     @Override
     public boolean updatePassword(int id, String password) {
-        return false;
+        String sql = "UPDATE user_model SET password = ? ";
+        sql += "WHERE id = ? ;";
+
+        try {
+
+            PreparedStatement preparedStatement = connection.prepareStatement(sql);
+            preparedStatement.setString(1, password);
+            preparedStatement.setInt(2, id);
+
+            preparedStatement.execute();
+            preparedStatement.close();
+
+            return true;
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
     }
 }

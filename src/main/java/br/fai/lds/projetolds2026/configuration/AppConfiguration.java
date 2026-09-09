@@ -6,6 +6,7 @@ import br.fai.lds.projetolds2026.ports_and_adapters.port.dao.user.UserDao;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 
 import java.sql.Connection;
 
@@ -19,6 +20,7 @@ public class AppConfiguration {
     }
 
     @Bean
+    @Primary
     public UserDao getUserPostgresDao(final Connection connection) {
 
         return new UserPostgresDaoAdapter(connection);

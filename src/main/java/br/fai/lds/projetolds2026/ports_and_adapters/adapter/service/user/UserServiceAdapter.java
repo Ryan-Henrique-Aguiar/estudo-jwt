@@ -17,24 +17,24 @@ public class UserServiceAdapter implements UserService {
     @Override
     public int create(UserModel userModel) {
 
-        if (userModel == null){
+        if (userModel == null) {
             return 0;
         }
 
-        if(isPasswordInvalid(userModel.getPassword())){
-        return 0;
+        if (isPasswordInvalid(userModel.getPassword())) {
+            return 0;
         }
 
-        if (userModel.getEmail().isEmpty()){
-        return 0;
+        if (userModel.getEmail().isEmpty()) {
+            return 0;
         }
 
-        if (userModel.getFullname().isEmpty()){
-        return 0;
+        if (userModel.getFullname().isEmpty()) {
+            return 0;
         }
 
-        if (!userModel.getEmail().contains("@")){
-        return 0;
+        if (!userModel.getEmail().contains("@")) {
+            return 0;
         }
 
         return userDao.add(userModel);
@@ -42,7 +42,7 @@ public class UserServiceAdapter implements UserService {
 
     @Override
     public void delete(int id) {
-        if(isIdInvalid(id)){
+        if (isIdInvalid(id)) {
             return;
         }
         userDao.remove(id);
@@ -51,20 +51,24 @@ public class UserServiceAdapter implements UserService {
 
     @Override
     public boolean update(int id, UserModel userModel) {
-        UserModel dataToUpdate =  findById(id);
-        if(dataToUpdate == null){
+        UserModel dataToUpdate = findById(id);
+        if (dataToUpdate == null) {
+            return false;
+        }
+
+        if (userModel.getId() != dataToUpdate.getId()) {
             return false;
         }
 
         dataToUpdate.setFullname(userModel.getFullname());
 
-        userDao.updateInformation(id,dataToUpdate);
+        userDao.updateInformation(id, dataToUpdate);
         return true;
     }
 
     @Override
     public UserModel findById(int id) {
-        if (isIdInvalid(id)){
+        if (isIdInvalid(id)) {
             // observação: o correto seria lançar uma exception
             return null;
         }
@@ -78,10 +82,10 @@ public class UserServiceAdapter implements UserService {
 
     @Override
     public UserModel findByEmail(String email) {
-        if (email.isEmpty()){
+        if (email.isEmpty()) {
             return null;
         }
-        if (!email.contains("@")){
+        if (!email.contains("@")) {
             return null;
         }
 
@@ -92,20 +96,20 @@ public class UserServiceAdapter implements UserService {
     public boolean updatePassword(int id, String oldPassword, String newPassword) {
         // solid principles - S: responsabilidade unica
         // clean code
-        if(isIdInvalid(id)){
+        if (isIdInvalid(id)) {
             return false;
         }
 
-        if(isPasswordInvalid(oldPassword) || isPasswordInvalid(newPassword)){
+        if (isPasswordInvalid(oldPassword) || isPasswordInvalid(newPassword)) {
             return false;
         }
 
-        UserModel userModel = userDao.readyById(id);
-        if (userModel == null){
+        UserModel userModel = findById(id);
+        if (userModel == null) {
             return false;
         }
 
-        if(!userModel.getPassword().equals(oldPassword)) {
+        if (!userModel.getPassword().equals(oldPassword)) {
             return false;
         }
 
