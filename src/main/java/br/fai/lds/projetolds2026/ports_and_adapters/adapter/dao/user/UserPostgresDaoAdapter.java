@@ -38,7 +38,7 @@ public class UserPostgresDaoAdapter implements UserDao {
             preparedStatement.setString(1, entity.getPassword());
             preparedStatement.setString(2, entity.getFullname());
             preparedStatement.setString(3, entity.getEmail());
-            preparedStatement.setString(4, "USER");
+            preparedStatement.setString(4, entity.getRole().name());
 
             preparedStatement.execute();
 
@@ -99,13 +99,16 @@ public class UserPostgresDaoAdapter implements UserDao {
                 final String fullname = resultSet.getString("fullname");
                 final String email = resultSet.getString("email");
                 final String password = resultSet.getString("password");
-                final String role = resultSet.getString("role");
+
+                final String auxRole = resultSet.getString("role");
+                final UserModel.UserRole role = UserModel.UserRole.valueOf(auxRole);
 
                 final UserModel userModel = new UserModel();
                 userModel.setId(entityId);
                 userModel.setFullname(fullname);
                 userModel.setEmail(email);
                 userModel.setPassword(password);
+                userModel.setRole(role);
 
                 preparedStatement.close();
 
@@ -131,13 +134,16 @@ public class UserPostgresDaoAdapter implements UserDao {
                 final String fullname = resultSet.getString("fullname");
                 final String email = resultSet.getString("email");
                 final String password = resultSet.getString("password");
+
                 final String auxrole = resultSet.getString("role");
+                UserModel.UserRole role = UserModel.UserRole.valueOf(auxrole);
 
                 UserModel userModel = new UserModel();
                 userModel.setId(entityId);
                 userModel.setFullname(fullname);
                 userModel.setEmail(email);
                 userModel.setPassword(password);
+                userModel.setRole(role);
                 entities.add(userModel);
 
             }
@@ -184,11 +190,14 @@ public class UserPostgresDaoAdapter implements UserDao {
                 int entityId = resultSet.getInt("id");
                 String fullname = resultSet.getString("fullname");
                 String password = resultSet.getString("password");
+                String auxrole = resultSet.getString("role");
+                UserModel.UserRole role = UserModel.UserRole.valueOf(auxrole);
 
                 UserModel entity = new UserModel();
                 entity.setId(entityId);
                 entity.setFullname(fullname);
                 entity.setPassword(password);
+                entity.setRole(role);
 
                 preparedStatement.close();
                 resultSet.close();

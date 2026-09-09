@@ -6,6 +6,13 @@ public class UserModel {
     private String email;
     private String password;
     private String fullname;
+    private UserRole role;
+
+
+    public enum UserRole {
+        ADMINISTRADOR,
+        USER,
+    }
 
     public int getId() {
         return id;
@@ -37,5 +44,13 @@ public class UserModel {
 
     public void setFullname(String fullname) {
         this.fullname = fullname;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public void setRole(UserRole role) {
+        this.role = role;
     }
 }
