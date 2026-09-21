@@ -52,7 +52,9 @@ public class AppConfiguration {
 
     @Profile("jwt")
     @Bean
-    public AuthenticationService jwtAuthenticationService() {
-        return new JwtAuthenticationServiceAdapter();
+    public AuthenticationService jwtAuthenticationService(final UserService userService) {
+        // gambiarra pura
+        return new BasicAuthenticationServiceAdapter(userService);
+//        return new JwtAuthenticationServiceAdapter();
     }
 }

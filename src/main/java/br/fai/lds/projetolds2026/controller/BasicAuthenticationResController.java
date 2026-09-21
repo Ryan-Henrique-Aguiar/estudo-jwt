@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin("*")
 @RestController
-@RequestMapping("/authenticate")
+@RequestMapping("api/authenticate")
 public class BasicAuthenticationResController implements AuthenticationRestController {
 
     private final AuthenticationService authenticationService;
