@@ -12,6 +12,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.Environment;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.sql.Connection;
 import java.util.Arrays;
@@ -44,17 +46,22 @@ public class AppConfiguration {
 
     @Profile("basic")
     @Bean
-    public AuthenticationService basicAuthenticationService(final UserService userService) {
-        return new BasicAuthenticationServiceAdapter(userService);
+    public AuthenticationService basicAuthenticationService(final UserService userService, final PasswordEncoder passwordEncoder) {
+        return new BasicAuthenticationServiceAdapter(userService, passwordEncoder);
     }
     // Injeção de dependencia: Garante a troca de quem tem responsabilidade sobre uma funcionalidade, no caso há a possibilidade de escolha de qual classe Service
     // ira representar o controoler autenticate.
 
     @Profile("jwt")
     @Bean
-    public AuthenticationService jwtAuthenticationService(final UserService userService) {
+    public AuthenticationService jwtAuthenticationService(final UserService userService, final PasswordEncoder passwordEncoder) {
         // gambiarra pura
-        return new BasicAuthenticationServiceAdapter(userService);
+        return new BasicAuthenticationServiceAdapter(userService, passwordEncoder);
 //        return new JwtAuthenticationServiceAdapter();
+    }
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }

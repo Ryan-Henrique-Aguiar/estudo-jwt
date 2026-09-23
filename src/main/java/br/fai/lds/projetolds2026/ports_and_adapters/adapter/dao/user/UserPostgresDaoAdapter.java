@@ -26,7 +26,7 @@ public class UserPostgresDaoAdapter implements UserDao {
     @Override
     public int add(UserModel entity) {
         String sql = "INSERT INTO user_model(password, fullname, email, role) ";
-        sql += "VALUES(?, ?, ?, ?); ";
+        sql += "VALUES(crypt(?, gensalt('bg')), ?, ?, ?); ";
         PreparedStatement preparedStatement;
         ResultSet resultSet;
 
@@ -211,7 +211,7 @@ public class UserPostgresDaoAdapter implements UserDao {
 
     @Override
     public boolean updatePassword(int id, String password) {
-        String sql = "UPDATE user_model SET password = ? ";
+        String sql = "UPDATE user_model SET password = crypt(?, gen_salt('bf')) ";
         sql += "WHERE id = ? ;";
 
         try {
