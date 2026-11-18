@@ -10,7 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@Profile("basics")
+@Profile("basic")
 @RestController
 @RequestMapping("api/authenticate")
 public class BasicAuthenticationRestController implements AuthenticationRestController {
