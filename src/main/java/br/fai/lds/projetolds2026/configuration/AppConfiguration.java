@@ -16,6 +16,8 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.sql.Connection;
 import java.util.Arrays;
@@ -79,4 +81,5 @@ public class AppConfiguration {
     public OpenAPI customOpenApi() {
         return new OpenAPI().info(new Info().title("lds").version("0.0.1").description("Backend LDS 2026"));
     }
+    
 }
