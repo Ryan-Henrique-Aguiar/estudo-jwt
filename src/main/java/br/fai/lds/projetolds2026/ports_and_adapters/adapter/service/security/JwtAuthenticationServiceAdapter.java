@@ -6,7 +6,6 @@ import br.fai.lds.projetolds2026.ports_and_adapters.port.service.user.UserServic
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-@Service
 public class JwtAuthenticationServiceAdapter implements AuthenticationService {
 
     private final PasswordEncoder passwordEncoder;
@@ -16,7 +15,7 @@ public class JwtAuthenticationServiceAdapter implements AuthenticationService {
         this.passwordEncoder = passwordEncoder;
         this.userService = userService;
     }
-    
+
 
     @Override
     public UserModel authenticate(String email, String password) {

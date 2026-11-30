@@ -4,6 +4,7 @@ import br.fai.lds.projetolds2026.ports_and_adapters.adapter.dao.user.UserFakeDao
 import br.fai.lds.projetolds2026.ports_and_adapters.adapter.dao.user.UserPostgresDaoAdapter;
 import br.fai.lds.projetolds2026.ports_and_adapters.adapter.service.security.BasicAuthenticationServiceAdapter;
 
+import br.fai.lds.projetolds2026.ports_and_adapters.adapter.service.security.JwtAuthenticationServiceAdapter;
 import br.fai.lds.projetolds2026.ports_and_adapters.port.dao.user.UserDao;
 import br.fai.lds.projetolds2026.ports_and_adapters.port.service.security.AuthenticationService;
 import br.fai.lds.projetolds2026.ports_and_adapters.port.service.user.UserService;
@@ -61,9 +62,8 @@ public class AppConfiguration {
     @Profile("jwt")
     @Bean
     public AuthenticationService jwtAuthenticationService(final UserService userService, final PasswordEncoder passwordEncoder) {
-        // gambiarra pura
-        return new BasicAuthenticationServiceAdapter(userService, passwordEncoder);
-//        return new JwtAuthenticationServiceAdapter();
+        return new JwtAuthenticationServiceAdapter(passwordEncoder, userService);
+
     }
 
     @Bean
@@ -81,5 +81,5 @@ public class AppConfiguration {
     public OpenAPI customOpenApi() {
         return new OpenAPI().info(new Info().title("lds").version("0.0.1").description("Backend LDS 2026"));
     }
-    
+
 }
